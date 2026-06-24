@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS degree - Standalone Generator</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent-gold: #c5a85c;
+            --light-gold: #f4ebd0;
+            --royal-blue: #0f172a;
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--primary);
+            min-height: 100vh;
+            padding: 0 0 40px 0;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--royal-blue);
+            letter-spacing: 1px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        @media(min-width: 992px) {
+            .main-container {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        /* --- فرم تنظیمات دستی مدرک --- */
+        .panel-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            height: fit-content;
+        }
+
+        .panel-card h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: var(--royal-blue);
+            border-right: 4px solid var(--accent-gold);
+            padding-right: 10px;
+        }
+
+        .upload-box {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            background: #f8fafc;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .upload-box:hover {
+            border-color: var(--accent-gold);
+            background: #fffdf9;
+        }
+
+        .upload-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .upload-box span {
+            font-size: 13px;
+            color: #64748b;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(197, 168, 92, 0.2);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            background: var(--royal-blue);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-generate:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        /* --- بخش نمایش مدرک رسمی (16:9) --- */
+        .preview-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border: 2px solid var(--royal-blue);
+            background: transparent;
+            color: var(--royal-blue);
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--royal-blue);
+            color: #fff;
+        }
+
+        /* فریم نگهدارنده مدرک جهت اسکرول افقی امن در موبایل */
+        .cert-scroll-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding: 10px 0;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        @media(min-width: 1200px) {
+            .cert-scroll-wrapper {
+                justify-content: center;
+            }
+        }
+
+        /* شاسی اصلی گواهینامه با نسبت دقیق 16:9 */
+        .certificate-canvas {
+            width: 800px;
+            height: 450px;
+            min-width: 800px;
+            min-height: 450px;
+            background: #fff;
+            position: relative;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            background-image: radial-gradient(circle at 50% 50%, #fdfcf7 0%, #ffffff 100%);
+        }
+
+        /* کادر لوکس طلاکوب اسلیمی بدون نیاز به تصویر خارجی */
+        .certificate-canvas::before {
+            content: '';
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 2px solid var(--accent-gold);
+            pointer-events: none;
+        }
+
+        .certificate-canvas::after {
+            content: '';
+            position: absolute;
+            top: 21px; left: 21px; right: 21px; bottom: 21px;
+            border: 6px double var(--royal-blue);
+            pointer-events: none;
+        }
+
+        .cert-corner {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border: 3px solid var(--accent-gold);
+            pointer-events: none;
+        }
+        .tl { top: 27px; left: 27px; border-right: none; border-bottom: none; }
+        .tr { top: 27px; right: 27px; border-left: none; border-bottom: none; }
+        .bl { bottom: 27px; left: 27px; border-right: none; border-top: none; }
+        .br { bottom: 27px; right: 27px; border-left: none; border-top: none; }
+
+        /* المان‌های داخلی مدرک */
+        .cert-profile-circle {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-gold);
+            object-fit: cover;
+            margin-bottom: 12px;
+            background: #f1f5f9;
+            z-index: 2;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .cert-main-header {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--royal-blue);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        .cert-user-fullname {
+            font-size: 24px;
+            color: #b45309;
+            font-weight: bold;
+            margin-bottom: 12px;
+            z-index: 2;
+            min-height: 36px;
+        }
+
+        .cert-middle-text {
+            font-size: 15px;
+            color: #4b5563;
+            text-align: center;
+            max-width: 85%;
+            line-height: 1.6;
+            margin-bottom: 6px;
+            z-index: 2;
+        }
+
+        .cert-lang-tag {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--royal-blue);
+            margin-bottom: 14px;
+            z-index: 2;
+            border-bottom: 2px dashed var(--accent-gold);
+            padding-bottom: 2px;
+        }
+
+        .cert-footer-certified {
+            font-size: 13px;
+            font-style: italic;
+            color: #9ca3af;
+            margin-bottom: 15px;
+            z-index: 2;
+        }
+
+        .cert-badge-score {
+            font-size: 16px;
+            font-weight: bold;
+            color: #15803d;
+            background: #f0fdf4;
+            padding: 4px 18px;
+            border-radius: 20px;
+            border: 1px solid #bbf7d0;
+            z-index: 2;
+        }
+
+        .btn-download {
+            margin-top: 25px;
+            padding: 14px 40px;
+            background: var(--accent-gold);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(197, 168, 92, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn-download:hover {
+            background: #b2934b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(197, 168, 92, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <header>CS degree</header>
+
+    <div class="main-container">
+        
+        <div class="panel-card">
+            <h3>تنظیمات دستی صدور مدرک</h3>
+            
+            <div class="upload-box" onclick="document.getElementById('gallery-input').click()">
+                <span id="txt-upload-hint">🖼️ بارگذاری عکس پروفایل دانشجو (الزامی)</span>
+                <img id="img-avatar-preview" alt="Avatar Preview">
+            </div>
+            <input type="file" id="gallery-input" accept="image/*" style="display: none;" onchange="loadAvatarImage(event)">
+
+            <div class="input-group">
+                <label>نام و نام خانوادگی (فارسی)</label>
+                <input type="text" id="inp-name-fa" placeholder="مثال: امیر حسین نادری" oninput="updatePreviewText()">
+            </div>
+
+            <div class="input-group">
+                <label>نام و نام خانوادگی (English)</label>
+                <input type="text" id="inp-name-en" placeholder="مثال: Amir Hossein Naderi" oninput="updatePreviewText()">
+            </div>
+
+            <div class="input-group">
+                <label>زبان برنامه‌نویسی</label>
+                <select id="inp-lang-select" onchange="updatePreviewText()">
+                    </select>
+            </div>
+
+            <div class="input-group">
+                <label>نمره نهایی (از 100)</label>
+                <input type="number" id="inp-score" min="0" max="100" placeholder="مثال: 95" oninput="updatePreviewText()">
+            </div>
+
+            <button class="btn-generate" onclick="scrollToPreview()">تولید و رندر نهایی</button>
+        </div>
+
+        <div class="preview-area">
+            
+            <div class="tabs-container">
+                <button id="tab-fa" class="tab-btn active" onclick="switchCertLanguage('fa')">نسخه فارسی</button>
+                <button id="tab-en" class="tab-btn" onclick="switchCertLanguage('en')">English Version</button>
+            </div>
+
+            <div class="cert-scroll-wrapper">
+                <div id="certificate-viewport" class="certificate-canvas" dir="rtl">
+                    <div class="cert-corner tl"></div>
+                    <div class="cert-corner tr"></div>
+                    <div class="cert-corner bl"></div>
+                    <div class="cert-corner br"></div>
+
+                    <img id="cert-avatar-slot" class="cert-profile-circle" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23cbd5e1'/></svg>">
+                    <div id="cert-header-slot" class="cert-main-header">گواهی‌نامه پایان دوره</div>
+                    <div id="cert-name-slot" class="cert-user-fullname">امیر حسین نادری</div>
+                    <div id="cert-desc-slot" class="cert-middle-text">با موفقیت دوره تخصصی و جامع مربوط به دانش فنی زبان برنامه‌نویسی زیر را کامل نموده است:</div>
+                    <div id="cert-lang-slot" class="cert-lang-tag">JavaScript</div>
+                    <div id="cert-certified-slot" class="cert-footer-certified">بدین وسیله توسط Code Studio گواهی و تایید می‌شود</div>
+                    <div id="cert-score-slot" class="cert-badge-score">نمره: ۹۵ / ۱۰۰</div>
+                </div>
+            </div>
+
+            <button class="btn-download" onclick="downloadHighResCert()">📥 دانلود مدرک رسمی با کیفیت بالا</button>
+        </div>
+
+    </div>
+
+    <script>
+        // آرایه ۲۵ زبان برنامه نویسی معروف دنیا
+        const languagesArray = [
+            "JavaScript", "Python", "Java", "C++", "C#", "TypeScript", "PHP", "Swift", 
+            "Rust", "Go", "Kotlin", "Ruby", "SQL", "HTML/CSS", "R", "C", "MATLAB", 
+            "Perl", "Haskell", "Dart", "Assembly", "Scala", "Shell", "Objective-C", "Lua"
+        ];
+
+        let currentLanguageMode = 'fa';
+        let base64AvatarData = "";
+
+        // پر کردن داینامیک دراپ‌دان زبان‌ها هنگام اجرای لود اولیه صفحه
+        window.onload = function() {
+            const selectElement = document.getElementById('inp-lang-select');
+            languagesArray.forEach(lang => {
+                let option = document.createElement('option');
+                option.value = lang;
+                option.textContent = lang;
+                selectElement.appendChild(option);
+            });
+            updatePreviewText(); // لود مقادیر پیش‌فرض اولیه روی بوم مدرک
+        };
+
+        // بارگذاری و پردازش فایل تصویر گالری به صورت لوکال به بیس۶۴
+        function loadAvatarImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        // ساخت یک کراپ مربعی ۲۵۰ پیکسلی جهت رندر دقیق به صورت دایره
+                        canvas.width = 250;
+                        canvas.height = 250;
+                        ctx.drawImage(img, 0, 0, 250, 250);
+                        base64AvatarData = canvas.toDataURL('image/jpeg', 0.9);
+                        
+                        document.getElementById('img-avatar-preview').src = base64AvatarData;
+                        document.getElementById('img-avatar-preview').style.display = 'block';
+                        document.getElementById('txt-upload-hint').style.display = 'none';
+                        
+                        // انتقال آنی به شاسی مدرک
+                        document.getElementById('cert-avatar-slot').src = base64AvatarData;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // سوئیچ زبانه رندر مدرک (فارسی / انگلیسی)
+        function switchCertLanguage(mode) {
+            currentLanguageMode = mode;
+            document.getElementById('tab-fa').classList.remove('active');
+            document.getElementById('tab-en').classList.remove('active');
+            document.getElementById(`tab-${mode}`).classList.add('active');
+            updatePreviewText();
+        }
+
+        // بروزرسانی زنده و آنی متن‌ها روی بوم مدرک بر اساس تغییرات ادمین
+        function updatePreviewText() {
+            const nameFa = document.getElementById('inp-name-fa').value.trim() || "نام و نام خانوادگی";
+            const nameEn = document.getElementById('inp-name-en').value.trim() || "Full Name";
+            const selectedLang = document.getElementById('inp-lang-select').value;
+            const scoreNum = document.getElementById('inp-score').value.trim() || "۱۰۰";
+            
+            const viewport = document.getElementById('certificate-viewport');
+
+            if (currentLanguageMode === 'fa') {
+                viewport.setAttribute('dir', 'rtl');
+                document.getElementById('cert-header-slot').textContent = "گواهی‌نامه پایان دوره";
+                document.getElementById('cert-name-slot').textContent = nameFa;
+                document.getElementById('cert-desc-slot').innerHTML = `با موفقیت دوره تخصصی و جامع مربوط به دانش فنی زبان برنامه‌نویسی زیر را کامل نموده است:`;
+                document.getElementById('cert-lang-slot').textContent = selectedLang;
+                document.getElementById('cert-certified-slot').textContent = "بدین وسیله توسط Code Studio گواهی و تایید می‌شود";
+                document.getElementById('cert-score-slot').textContent = `نمره: ${scoreNum} / ۱۰۰`;
+            } else {
+                viewport.setAttribute('dir', 'ltr');
+                document.getElementById('cert-header-slot').textContent = "Certificate of Completion";
+                document.getElementById('cert-name-slot').textContent = nameEn;
+                document.getElementById('cert-desc-slot').innerHTML = `Has successfully completed the specialized and comprehensive course demonstrating proficiency in:`;
+                document.getElementById('cert-lang-slot').textContent = selectedLang;
+                document.getElementById('cert-certified-slot').textContent = "This is hereby certified and verified by Code Studio";
+                document.getElementById('cert-score-slot').textContent = `Score: ${scoreNum} / 100`;
+            }
+        }
+
+        // اسکرول نرم به بخش پیش‌نمایش در تبلت و موبایل جهت بهبود تجربه کاربری
+        function scrollToPreview() {
+            document.getElementById('certificate-viewport').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // عکسبرداری و خروجی نهایی از کامپوننت ۱۶:۹ با رزولوشن ایده آل ۳ برابر جهت پرینت و ذخیره
+        function downloadHighResCert() {
+            const certCanvas = document.getElementById('certificate-viewport');
+            const downloadBtn = document.querySelector('.btn-download');
+            
+            if(!base64AvatarData) {
+                alert("لطفاً ابتدا تصویر پروفایل کاربر را بارگذاری کنید.");
+                return;
+            }
+
+            downloadBtn.textContent = "⏳ در حال رندر و دانلود نسخه اصلی...";
+            downloadBtn.style.opacity = "0.7";
+
+            // استفاده از حداکثر کیفیت پیکسلی بدون مات شدن متون
+            html2canvas(certCanvas, { 
+                scale: 3, 
+                useCORS: true,
+                logging: false,
+                backgroundColor: "#ffffff"
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const nameString = currentLanguageMode === 'fa' ? 
+                    document.getElementById('inp-name-fa').value.trim() : 
+                    document.getElementById('inp-name-en').value.trim();
+                
+                link.download = `CS_Degree_${nameString || 'Certificate'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                downloadBtn.textContent = "📥 دانلود مدرک رسمی با کیفیت بالا";
+                downloadBtn.style.opacity = "1";
+            });
+        }
+    </script>
+</body>
+</html>
